@@ -1,0 +1,36 @@
+# Tencent Video (腾讯视频) Overseas
+
+Module: [`tencent_video_overseas.sgmodule`](../tencent_video_overseas.sgmodule)
+
+Goal: watch region-locked v.qq.com titles from overseas, using the China proxy only for the
+region check. Pages, APIs and the video stream stay direct.
+
+## Region checks (tested 2026-12-15 from Canada, China exit = Vnet)
+
+| Host | Used by | Direct | Via China |
+|---|---|---|---|
+| `vv`, `vv6`, `bkvv`, `h5vv`, `h5vv6` `.video.qq.com` (`/getinfo`, `/getvinfo`) | app / H5 play API | `code 80.1` 您所在区域暂无此内容版权 | `code 0.2` (OK) |
+| `vd6.l.qq.com/vinfo_proxy` | web player (v.qq.com) | player error `70013080` | plays |
+| `vi.l.qq.com` | app (kept from `cn-proxy.conf`) | not verified from the Mac | |
+
+Probe for a locked vid (`k4102b5k1da`, from cover `mzc002000s9f77y`):
+`https://vv.video.qq.com/getinfo?vids=k4102b5k1da&platform=11001&otype=ojson&defn=shd`
+returns `em`/`code` and the `ip` that the server saw. A free vid returns `0.0` either way.
+
+These are small JSON requests on their own hosts, so whole-host rules work without MITM.
+
+## Direct (verified)
+
+The video segments come from `apd-*.v.smtcdns.com` and `lts*.qq.com` (for example `ltsyd.qq.com`); the
+URL paths include `moviets.tc.qq.com`. Free titles play fully direct. Locked titles play direct once
+only the region check goes through China.
+
+## Notes
+
+- Module rules come before profile rules, so the module doesn't depend on the order of
+  `cn-direct.conf` (whose `DOMAIN-SUFFIX,video.qq.com` DIRECT would otherwise shadow
+  `vv.video.qq.com` in `cn-proxy.conf`). It also takes precedence over `cn-proxy.conf`'s `USER-AGENT,QQ*`
+  for Tencent Video hosts.
+- The Mac profile has the same idea as one rule: `DOMAIN-WILDCARD,vd*.l.qq.com,"Vnet - China"`
+  (the web only needs `vd6.l.qq.com`).
+- WeTV (`com.tencent.qqlivei18n`) is the international app and doesn't need this.

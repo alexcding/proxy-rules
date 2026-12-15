@@ -1,0 +1,23 @@
+#!name=Tencent Video Overseas
+#!desc=Watch region-locked Tencent Video (腾讯视频, v.qq.com) from overseas. Only the play-info region checks use the China proxy; pages, APIs and the video stream load direct.
+#!arguments=CHINA:China
+#!arguments-desc=CHINA: name of your mainland China proxy or policy group (used only for the region checks)
+
+[Rule]
+# Region checks only -> China. Each is a small play-info request, so whole-host rules are enough (no MITM).
+# getinfo/getvinfo play API (app and H5): vv, vv6, bkvv, h5vv, h5vv6.video.qq.com.
+# A locked title returns code 80.1 "您所在区域暂无此内容版权" direct and 0.2 via China (tested 2026-12-15).
+DOMAIN-WILDCARD,*vv*.video.qq.com,{{{CHINA}}}
+# Web player play info (vd6.l.qq.com/vinfo_proxy): direct shows error 70013080 on locked titles.
+DOMAIN-WILDCARD,vd*.l.qq.com,{{{CHINA}}}
+# App play-info front end (same proxyhttp service as vd6); kept from cn-proxy.conf, not verified from the Mac.
+DOMAIN,vi.l.qq.com,{{{CHINA}}}
+# Everything else Tencent Video loads direct. Module rules precede the profile, so this overrides
+# cn-proxy.conf (e.g. USER-AGENT,QQ*) and does not depend on the order of the profile's rule sets.
+DOMAIN-SUFFIX,v.qq.com,DIRECT
+DOMAIN-SUFFIX,video.qq.com,DIRECT
+DOMAIN-SUFFIX,v.smtcdns.com,DIRECT
+DOMAIN-SUFFIX,tc.qq.com,DIRECT
+DOMAIN-WILDCARD,lts*.qq.com,DIRECT
+DOMAIN-SUFFIX,qqvideo.gtimg.com,DIRECT
+DOMAIN,vfiles.gtimg.cn,DIRECT
