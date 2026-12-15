@@ -70,9 +70,12 @@ Three layers in one module:
 1. `[General] force-http-engine-hosts = %APPEND% *:4480, *:4483, *:8000, *:8082, *:9102`
    — makes raw-IP:port PCDN media parse as HTTP so it can be rewritten.
 2. `[URL Rewrite]` **`header`** (transparent) rewrite:
-   `^https?:\/\/(?!upos-)[\w.\-]+(?::\d+)?\/(?:v1\/resource\/)?(upgcxcode\/\S+)$`
+   `^https?:\/\/(?!upos-sz-mirror\w+ov\.|upos-\w+-mirrorakam\.)[\w.\-]+(?::\d+)?\/(?:v1\/resource\/)?(upgcxcode\/\S+)$`
    → `https://upos-sz-mirrorcosov.bilivideo.com/$1 header` — reuses the `e=<upsig>` in the PCDN URL.
    MUST be `header` not `302` (the app ignores 302 for media segments).
+   Since 2026-12-15 it also catches slow **mainland upos mirrors** (cos/cosb/estgoss/hw/hwb), not just
+   PCDN; only overseas `*ov` mirrors and Akamai are excluded (no loop). Plain-HTTP only for upos hosts
+   (they are not in `[MITM]`).
 3. `[Script]` protobuf playurl rewrite (`bili_overseas.js`, pako-based, fail-safe) — cleans the
    playurl so the app's primary source is CDN (fewer peer attempts).
 - `[MITM]`: `grpc.biliapi.net, app.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com`.
@@ -142,12 +145,31 @@ Verified against the real 6:09 playurl body: 18 PCDN/P2P URLs → CDN, healthy m
 the same PlayView response). Target host `upos-sz-mirrorcosov` is a hardcoded bet; make it an argument
 or add TTFB probing if it underperforms in a region.
 
+## 6d. CDN mirror speed from Canada (2026-12-15)
+
+Same signed 5 MB segment, direct, 3 rounds each. Cross-mirror upsig works on every mainland
+`upos-sz-mirror*`; `aliov` and Akamai returned 403 for it.
+
+| Mirror | Speed | TTFB |
+|---|---|---|
+| **cosov** | **1.7–3.2 MB/s** | **0.2 s** |
+| alib / ali | 730–900 KB/s | 0.7–1.8 s |
+| hw (302 → `zz12.yirujs.com`, a PCDN host) | 45–420 KB/s | 1.2–1.9 s |
+| cosb | 27–440 KB/s | 1.8–3.2 s |
+| cos / estgoss (default) / hwb | 34–75 KB/s | 1–2 s |
+| bda2, ws | no DNS / no connect | — |
+
+So the earlier note "the CDN itself is NOT the bottleneck" no longer holds from this location:
+mainland mirrors are ~30× slower than cosov. That is why the rewrite now covers them too.
+
 ## 7. Ideas to improve next time
 
 - **Confirm the redirect actually fixes cold start** with a fresh capture; if `force-http-engine`
   mishandles pure-P2P (non-HTTP) handshakes on :8000, revisit.
-- **Region-aware target**: choose `upos-sz-mirror{ali,cos,hw}ov` by probing which overseas mirror
-  is fastest from the user's location (TTFB), instead of hardcoding `cosov`.
+- **Region-aware target**: cosov confirmed fastest from Canada (§6d); re-measure if used elsewhere.
+- **HTTPS mainland upos media**: not rewritten (no MITM on `upos-*`). If captures show the app
+  fetching `https://upos-sz-mirror{cos,hw,…}` slowly, add those hosts to `[MITM]` (costs CPU:
+  decrypts video bytes).
 - **Decide whether the protobuf script is still needed** once redirect is confirmed — it may be
   redundant (redirect catches media regardless of playurl), and dropping it removes ~26 KB + the
   binary-body dependency.

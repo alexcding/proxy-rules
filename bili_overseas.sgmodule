@@ -6,10 +6,12 @@
 force-http-engine-hosts = %APPEND% *:4480, *:4483, *:8000, *:8082, *:9102
 
 [URL Rewrite]
-# Redirect any non-CDN upgcxcode media (raw-IP P2P peers, mcdn/szbdyd/yirujs, regional cn-*) to the
-# overseas CDN mirror, reusing the upsig the PCDN URL already carries. The request succeeds via CDN,
-# so the app never falls into P2P retry/backoff. upos-* CDN hosts are excluded so there is no loop.
-^https?:\/\/(?!upos-)[\w.\-]+(?::\d+)?\/(?:v1\/resource\/)?(upgcxcode\/\S+)$ https://upos-sz-mirrorcosov.bilivideo.com/$1 header
+# Redirect upgcxcode media to the overseas CDN mirror, reusing the upsig the URL already carries:
+# raw-IP P2P peers, mcdn/szbdyd/yirujs, regional cn-*, AND slow mainland upos mirrors (cos, cosb,
+# estgoss, hw, hwb: 30-70 KB/s from Canada vs 1.7-3.2 MB/s for cosov, measured 2026-12-15; the
+# upsig is valid across upos mirrors). Overseas *ov mirrors and Akamai are left alone (no loop).
+# HTTPS upos hosts are not in [MITM], so only their plain-HTTP requests are rewritten.
+^https?:\/\/(?!upos-sz-mirror\w+ov\.|upos-\w+-mirrorakam\.)[\w.\-]+(?::\d+)?\/(?:v1\/resource\/)?(upgcxcode\/\S+)$ https://upos-sz-mirrorcosov.bilivideo.com/$1 header
 
 [Script]
 # Also rewrite the gRPC playurl so the app's primary source is CDN (fewer peer attempts). Fail-safe.
