@@ -82,10 +82,13 @@ Four layers in one module:
    DIRECT. Region checks = gRPC `PlayView`/`PlayViewUnite`/PGC `PlayView` on `grpc.biliapi.net` +
    `app.bilibili.com`, JSON `api.bilibili.com/pgc/player/`, and `(www|m).bilibili.com/bangumi/play/`
    (server-rendered play data). These are `URL-REGEX` rules, so those hosts are in `[MITM]`.
-   Telemetry `data.bilibili.com` / `dataflow.biliapi.com` → REJECT. The China policy name is the
+   Telemetry, ad hosts, P2P trackers/STUN and the szbdyd scheduler → REJECT, listed **before** the
+   DIRECT catch-all (otherwise the catch-all would unblock the Bilibili entries of `ad-reject.conf`
+   and `bilibili_adblock.sgmodule`; module order is not guaranteed, so they are repeated). The China policy name is the
    module argument `CHINA` (default `China`). Module rules precede the profile, so this overrides
    `cn-proxy.conf`'s Bilibili suffixes; no profile `[Rule]` entries are needed for Bilibili.
-   Replaces `bili-direct.conf` and `bili-reject.conf` (deleted).
+   Replaces `bili-direct.conf` and `bili-reject.conf` (deleted); the Bilibili lines of
+   `cn-proxy.conf`, `cn-direct.conf` and `cn-reject.conf` were removed for the same reason.
 - `[MITM]`: `grpc.biliapi.net, app.bilibili.com, api.bilibili.com, www.bilibili.com, m.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com`.
 
 ### Verified

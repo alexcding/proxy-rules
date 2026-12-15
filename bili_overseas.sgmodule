@@ -9,9 +9,23 @@
 URL-REGEX,^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.playurl\.v1\.PlayURL\/PlayView|app\.playerunite\.v1\.Player\/PlayViewUnite|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,{{{CHINA}}}
 URL-REGEX,^https:\/\/api\.bilibili\.com\/pgc\/player\/,{{{CHINA}}}
 URL-REGEX,^https:\/\/(?:www|m)\.bilibili\.com\/bangumi\/play\/,{{{CHINA}}}
-# Telemetry: pure analytics, rejecting saves round-trips (was bili-reject.conf).
+# Blocks that must precede the DIRECT catch-all below, or it would unblock them. Mirrors the
+# Bilibili entries of ad-reject.conf / cn-reject.conf / bilibili_adblock.sgmodule (module order
+# is not guaranteed, so they are repeated here).
+# Telemetry (was bili-reject.conf):
 DOMAIN,data.bilibili.com,REJECT
 DOMAIN,dataflow.biliapi.com,REJECT
+# Ads:
+DOMAIN-SUFFIX,cm.bilibili.com,REJECT
+DOMAIN-SUFFIX,miniapp.bilibili.com,REJECT
+DOMAIN,api.biliapi.com,REJECT
+DOMAIN,app.biliapi.com,REJECT
+DOMAIN,api.biliapi.net,REJECT
+DOMAIN,app.biliapi.net,REJECT
+# P2P trackers / STUN and the PCDN scheduler (media to szbdyd is still rewritten to the CDN):
+DOMAIN,ks-sh-tracker-02.biliapi.net,REJECT
+AND,((DOMAIN-SUFFIX,chat.bilibili.com),(OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,tracker)))),REJECT
+DOMAIN-SUFFIX,szbdyd.com,REJECT
 # Everything else Bilibili loads direct. Module rules precede the profile, so this overrides cn-proxy.conf.
 DOMAIN-SUFFIX,bilibili.com,DIRECT
 DOMAIN-SUFFIX,biliapi.net,DIRECT
