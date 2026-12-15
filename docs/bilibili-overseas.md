@@ -80,9 +80,10 @@ Four layers in one module:
    playurl so the app's primary source is CDN (fewer peer attempts).
 4. `[Rule]` (since 2026-12-15): **only the region checks go to China**, everything else Bilibili is
    DIRECT. Region checks = gRPC `PlayView`/`PlayViewUnite`/PGC `PlayView` on `grpc.biliapi.net` +
-   `app.bilibili.com`, JSON `api.bilibili.com/pgc/player/`, and `(www|m).bilibili.com/bangumi/play/`
+   `app.bilibili.com`, JSON `api.bilibili.com/pgc/player/`, and `(www|m).bilibili.com/(zh-Hans/)bangumi/play/`
    (server-rendered play data). These are `URL-REGEX` rules, so those hosts are in `[MITM]`.
-   Telemetry, ad hosts, P2P trackers/STUN and the szbdyd scheduler → REJECT, listed **before** the
+   Telemetry, ad hosts and P2P trackers/STUN → REJECT (never PCDN media hosts: a hostname REJECT
+   fires before MITM, so the cosov rewrite could not run), listed **before** the
    DIRECT catch-all (otherwise the catch-all would unblock the Bilibili entries of `ad-reject.conf`
    and `bilibili_adblock.sgmodule`; module order is not guaranteed, so they are repeated). The China policy name is the
    module argument `CHINA` (default `China`). Module rules precede the profile, so this overrides

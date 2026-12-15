@@ -8,7 +8,7 @@
 # App: gRPC playurl (regular videos and 番剧 share PlayViewUnite). Web/H5: JSON playurl + bangumi page.
 URL-REGEX,^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.playurl\.v1\.PlayURL\/PlayView|app\.playerunite\.v1\.Player\/PlayViewUnite|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,{{{CHINA}}}
 URL-REGEX,^https:\/\/api\.bilibili\.com\/pgc\/player\/,{{{CHINA}}}
-URL-REGEX,^https:\/\/(?:www|m)\.bilibili\.com\/bangumi\/play\/,{{{CHINA}}}
+URL-REGEX,^https:\/\/(?:www|m)\.bilibili\.com\/(?:zh-Hans\/)?bangumi\/play\/,{{{CHINA}}}
 # Blocks that must precede the DIRECT catch-all below, or it would unblock them. Mirrors the
 # Bilibili entries of ad-reject.conf / cn-reject.conf / bilibili_adblock.sgmodule (module order
 # is not guaranteed, so they are repeated here).
@@ -22,10 +22,10 @@ DOMAIN,api.biliapi.com,REJECT
 DOMAIN,app.biliapi.com,REJECT
 DOMAIN,api.biliapi.net,REJECT
 DOMAIN,app.biliapi.net,REJECT
-# P2P trackers / STUN and the PCDN scheduler (media to szbdyd is still rewritten to the CDN):
+# P2P trackers / STUN. Do NOT reject PCDN media hosts (szbdyd, mcdn, yirujs): a REJECT fires on the
+# hostname before MITM, so the cosov rewrite never runs and the app falls into playurl retry/backoff.
 DOMAIN,ks-sh-tracker-02.biliapi.net,REJECT
 AND,((DOMAIN-SUFFIX,chat.bilibili.com),(OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,tracker)))),REJECT
-DOMAIN-SUFFIX,szbdyd.com,REJECT
 # Everything else Bilibili loads direct. Module rules precede the profile, so this overrides cn-proxy.conf.
 DOMAIN-SUFFIX,bilibili.com,DIRECT
 DOMAIN-SUFFIX,biliapi.net,DIRECT
@@ -51,4 +51,4 @@ force-http-engine-hosts = %APPEND% *:4480, *:4483, *:8000, *:8082, *:9102
 bilibili.forcecdn = type=http-response,pattern=^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.playurl\.v1\.PlayURL\/PlayView|app\.playerunite\.v1\.Player\/PlayViewUnite|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,requires-body=true,binary-body-mode=true,timeout=15,script-path=https://raw.githubusercontent.com/alexcding/proxy-rules/refs/heads/main/bili_overseas.js,script-update-interval=0
 
 [MITM]
-hostname = %APPEND% grpc.biliapi.net, app.bilibili.com, api.bilibili.com, www.bilibili.com, m.bilibili.com,*.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com
+hostname = %APPEND% grpc.biliapi.net, app.bilibili.com, api.bilibili.com, www.bilibili.com, m.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com
