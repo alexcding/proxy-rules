@@ -1,5 +1,24 @@
 #!name=Bilibili Overseas
-#!desc=Accelerate Bilibili streaming for overseas users.
+#!desc=Accelerate Bilibili streaming for overseas users. Only the region checks use the China proxy; everything else loads direct and video is pinned to the fastest overseas CDN mirror.
+#!arguments=CHINA:China
+#!arguments-desc=CHINA: name of your mainland China proxy or policy group (used only for the region checks)
+
+[Rule]
+# Region checks only -> China. Per-request URL rules need MITM on these hosts (see [MITM]).
+# App: gRPC playurl (regular videos and 番剧 share PlayViewUnite). Web/H5: JSON playurl + bangumi page.
+URL-REGEX,^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.playurl\.v1\.PlayURL\/PlayView|app\.playerunite\.v1\.Player\/PlayViewUnite|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,{{{CHINA}}}
+URL-REGEX,^https:\/\/api\.bilibili\.com\/pgc\/player\/,{{{CHINA}}}
+URL-REGEX,^https:\/\/(?:www|m)\.bilibili\.com\/bangumi\/play\/,{{{CHINA}}}
+# Telemetry: pure analytics, rejecting saves round-trips (was bili-reject.conf).
+DOMAIN,data.bilibili.com,REJECT
+DOMAIN,dataflow.biliapi.com,REJECT
+# Everything else Bilibili loads direct. Module rules precede the profile, so this overrides cn-proxy.conf.
+DOMAIN-SUFFIX,bilibili.com,DIRECT
+DOMAIN-SUFFIX,biliapi.net,DIRECT
+DOMAIN-SUFFIX,biliapi.com,DIRECT
+DOMAIN-SUFFIX,bilivideo.com,DIRECT
+DOMAIN-SUFFIX,bilivideo.cn,DIRECT
+DOMAIN-SUFFIX,hdslb.com,DIRECT
 
 [General]
 # Treat Bilibili PCDN/P2P ports as HTTP so their media requests can be redirected (not just tunneled).
@@ -18,4 +37,4 @@ force-http-engine-hosts = %APPEND% *:4480, *:4483, *:8000, *:8082, *:9102
 bilibili.forcecdn = type=http-response,pattern=^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.playurl\.v1\.PlayURL\/PlayView|app\.playerunite\.v1\.Player\/PlayViewUnite|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$,requires-body=true,binary-body-mode=true,timeout=15,script-path=https://raw.githubusercontent.com/alexcding/proxy-rules/refs/heads/main/bili_overseas.js,script-update-interval=0
 
 [MITM]
-hostname = %APPEND% grpc.biliapi.net, app.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com
+hostname = %APPEND% grpc.biliapi.net, app.bilibili.com, api.bilibili.com, www.bilibili.com, m.bilibili.com,*.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com

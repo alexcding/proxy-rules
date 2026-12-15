@@ -66,7 +66,7 @@ Secondary: the CDN itself is NOT the bottleneck — once used, `upos-sz-estgoss`
 
 ## 4. Current solution — `bili_overseas.sgmodule`
 
-Three layers in one module:
+Four layers in one module:
 1. `[General] force-http-engine-hosts = %APPEND% *:4480, *:4483, *:8000, *:8082, *:9102`
    — makes raw-IP:port PCDN media parse as HTTP so it can be rewritten.
 2. `[URL Rewrite]` **`header`** (transparent) rewrite:
@@ -78,7 +78,15 @@ Three layers in one module:
    (they are not in `[MITM]`).
 3. `[Script]` protobuf playurl rewrite (`bili_overseas.js`, pako-based, fail-safe) — cleans the
    playurl so the app's primary source is CDN (fewer peer attempts).
-- `[MITM]`: `grpc.biliapi.net, app.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com`.
+4. `[Rule]` (since 2026-12-15): **only the region checks go to China**, everything else Bilibili is
+   DIRECT. Region checks = gRPC `PlayView`/`PlayViewUnite`/PGC `PlayView` on `grpc.biliapi.net` +
+   `app.bilibili.com`, JSON `api.bilibili.com/pgc/player/`, and `(www|m).bilibili.com/bangumi/play/`
+   (server-rendered play data). These are `URL-REGEX` rules, so those hosts are in `[MITM]`.
+   Telemetry `data.bilibili.com` / `dataflow.biliapi.com` → REJECT. The China policy name is the
+   module argument `CHINA` (default `China`). Module rules precede the profile, so this overrides
+   `cn-proxy.conf`'s Bilibili suffixes; no profile `[Rule]` entries are needed for Bilibili.
+   Replaces `bili-direct.conf` and `bili-reject.conf` (deleted).
+- `[MITM]`: `grpc.biliapi.net, app.bilibili.com, api.bilibili.com, www.bilibili.com, m.bilibili.com, *.mcdn.bilivideo.cn, *.szbdyd.com, *.mountaintoys.cn, *.yirujs.com`.
 
 ### Verified
 - Redirect regex reconstructs valid CDN URLs from real raw-IP/`yirujs`/`mcdn`/`szbdyd` captures;
@@ -108,7 +116,7 @@ Three layers in one module:
   AdGuard for Android (DNS-level domain block, misses raw-IP), rooted LSPosed app hooks (BBLL),
   or router-level (AdGuard Home / Pi-hole) covering the whole LAN.
 
-## 6b. Outcome (2026-07-22) — what actually works
+## 6b. Outcome (2026-07-22) — what actually works (superseded by §4 layer 4 and §6e)
 
 - **Routing beats media-rewriting.** The reliable fix is `bili-direct.conf` (DIRECT for
   `grpc.biliapi.net` + `app.bilibili.com`), referenced **above** `cn-proxy.conf` in `Default.conf`.
@@ -144,6 +152,14 @@ Verified against the real 6:09 playurl body: 18 PCDN/P2P URLs → CDN, healthy m
 0 residual PCDN, valid re-parse. Use INSTEAD of `bili_overseas` (don't run both — they'd double-process
 the same PlayView response). Target host `upos-sz-mirrorcosov` is a hardcoded bet; make it an argument
 or add TTFB probing if it underperforms in a region.
+
+## 6e. Trade-off of the 2026-12-15 routing
+
+VIP/membership is cookie/access-key based and works from any IP, so only the region checks need
+China. Regular videos and 番剧 share `PlayViewUnite`, so regular videos also get a China (PCDN-heavy)
+playurl again (6b had routed it DIRECT for a CDN-only playurl). The playurl script and the media
+rewrite turn those URLs into cosov, which is what makes this acceptable. If regular videos start
+slowly again, that is the first thing to look at.
 
 ## 6d. CDN mirror speed from Canada (2026-12-15)
 
