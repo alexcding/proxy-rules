@@ -33,4 +33,12 @@ only the region check goes through China.
   for Tencent Video hosts.
 - The Mac profile has the same idea as one rule: `DOMAIN-WILDCARD,vd*.l.qq.com,"Vnet - China"`
   (the web only needs `vd6.l.qq.com`).
+- Mac app (`QQLive.app`, `com.tencent.tenvideo` 2.195): region check is `vv.video.qq.com` (HTTPS) plus
+  `http://h5vv.video.qq.com/getlogo`; both covered by `*vv*.video.qq.com`. Its video downloader connects to
+  raw IPs and ignores the system proxy (seen with `nettop`), so the stream is direct regardless of rules; with
+  the check via China it still got a Singapore server (43.159.77.29, 65 ms). `fairplay.l.qq.com` (DRM) was not
+  needed for the title tested.
+- `cn-proxy.conf` carries the same region-check hosts for profiles that use it. Rule-set files accept
+  `URL-REGEX`, `USER-AGENT` and `DOMAIN-WILDCARD` (checked live with `rule match`); a policy name on a
+  rule-set line (as in `USER-AGENT,QQ*,China`) is ignored and the RULE-SET's policy applies.
 - WeTV (`com.tencent.qqlivei18n`) is the international app and doesn't need this.
