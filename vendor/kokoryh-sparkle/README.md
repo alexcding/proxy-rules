@@ -16,5 +16,7 @@ three files from a newer commit, review the diff (watch for new network calls), 
   `kokoryh/chronos` zip swap (response script). Both belong to the SponsorBlock/"airborne"
   feature; the module no longer hooks the requests that start it (`View/View` request,
   `DmSegMobile`), and the chronos swap only applies to app builds below 9170000.
-- The scripts read `$argument` as a JSON object of named keys; the module's positional list
-  (`[a, b, c, d]`) does not set them, so script defaults apply (`bsb` defaults to on).
+- The scripts read `$argument` as a JSON object of named keys. The module used to pass a
+  positional list (`[a, b, c, d]`) that never set them, so its settings were removed; the
+  script defaults apply (comment cleanup on, uploader list shown, `bsb` on but inert because
+  the SponsorBlock request hooks are gone).
