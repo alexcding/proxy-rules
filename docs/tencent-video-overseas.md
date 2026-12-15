@@ -31,8 +31,8 @@ only the region check goes through China.
   `cn-direct.conf` (whose `DOMAIN-SUFFIX,video.qq.com` DIRECT would otherwise shadow
   `vv.video.qq.com` in `cn-proxy.conf`). It also takes precedence over `cn-proxy.conf`'s `USER-AGENT,QQ*`
   for Tencent Video hosts.
-- The Mac profile has the same idea as one rule: `DOMAIN-WILDCARD,vd*.l.qq.com,"Vnet - China"`
-  (the web only needs `vd6.l.qq.com`).
+- The Mac profile has the same three region-check rules in `[Rule]` (`vd*.l.qq.com`, `*vv*.video.qq.com`,
+  `vi.l.qq.com` -> "Vnet - China"); the web only needs `vd6.l.qq.com`, the Mac app needs `*vv*.video.qq.com`.
 - Mac app (`QQLive.app`, `com.tencent.tenvideo` 2.195): region check is `vv.video.qq.com` (HTTPS) plus
   `http://h5vv.video.qq.com/getlogo`; both covered by `*vv*.video.qq.com`. Its video downloader connects to
   raw IPs and ignores the system proxy (seen with `nettop`), so the stream is direct regardless of rules; with
