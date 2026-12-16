@@ -27,9 +27,11 @@ only the region check goes through China.
 
 ## Notes
 
-- Module rules come before profile rules, so the module doesn't depend on the order of
-  `cn-direct.conf` (whose `DOMAIN-SUFFIX,video.qq.com` DIRECT would otherwise shadow
-  `vv.video.qq.com` in `cn-proxy.conf`). It also takes precedence over `cn-proxy.conf`'s `USER-AGENT,QQ*`
+- Two ways to use this: the module (one file holding both the China and DIRECT rules), or the rule-sets
+  `cn-proxy.conf` (China) + `cn-direct.conf` (DIRECT). A rule-set can't mix policies: every line uses the
+  RULE-SET line's policy. `cn-direct.conf` excludes `*vv*.video.qq.com` with an `AND`/`NOT` rule, so the
+  two rule-sets work in either order (checked live with cn-direct listed first).
+- Module rules come before profile rules, so the module doesn't depend on rule-set order either. It also takes precedence over `cn-proxy.conf`'s `USER-AGENT,QQ*`
   for Tencent Video hosts.
 - The Mac profile has the same three region-check rules in `[Rule]` (`vd*.l.qq.com`, `*vv*.video.qq.com`,
   `vi.l.qq.com` -> "Vnet - China"); the web only needs `vd6.l.qq.com`, the Mac app needs `*vv*.video.qq.com`.
